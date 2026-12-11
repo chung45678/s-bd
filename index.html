@@ -163,13 +163,13 @@ const HOVER=matchMedia('(hover: hover)').matches;
 
 let p=0,v=0,paused=RM,dragging=false,target=null,holds=0,lbOpen=false;
 let cw=220,ch=293,K=8,step=.2,R=1000,zk=.5,spacing=260;
-const AUTO=.33; // cards per second
+const AUTO=.4; // cards per second
 
 function layout(){
   const W=stage.clientWidth,H=stage.clientHeight,phone=innerWidth<600;
-  ch=Math.max(135,Math.min(H*.8,phone?H*.74:370))*.9;
+  ch=Math.max(120,Math.min(H*.8,phone?H*.74:370))*.8;
   cw=ch*.75;
-  if(phone&&cw>innerWidth*.378){cw=innerWidth*.378;ch=cw/.75}
+  if(phone&&cw>innerWidth*.336){cw=innerWidth*.336;ch=cw/.75}
   stage.style.setProperty('--cw',cw+'px');stage.style.setProperty('--ch',ch+'px');
   spacing=cw*1.12;
   R=Math.max(W*(phone?.62:.5),spacing*2.4);
