@@ -66,6 +66,12 @@ h1{position:relative;z-index:4;text-align:center;font-weight:900;font-stretch:11
 .hint.gone{opacity:0;pointer-events:none}
 .hint svg{width:12px;height:12px}
 
+/* landing */
+.start{position:fixed;inset:0;z-index:55;width:100%;border:0;border-radius:0;background:#fff;display:grid;place-items:center;cursor:pointer;transition:opacity .6s ease}
+.start span{font-size:14px;font-weight:500;letter-spacing:.01em;color:var(--soft);animation:breathe 2.4s ease-in-out infinite}
+.start.gone{opacity:0;pointer-events:none}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+
 /* lightbox */
 .lb{position:fixed;inset:0;z-index:20;background:rgba(255,255,255,.97);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .lb.open{opacity:1;pointer-events:auto}
@@ -125,7 +131,8 @@ h1{position:relative;z-index:4;text-align:center;font-weight:900;font-stretch:11
   </div>
 </div>
 
-<div class="hint" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>click anywhere for sound</div>
+<button class="start" id="start" aria-label="Click to start"><span>click to start</span></button>
+<div class="hint gone" id="hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>click anywhere for sound</div>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
@@ -161,7 +168,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mod=(a,n)=>((a%n)+n)%n;
 const HOVER=matchMedia('(hover: hover)').matches;
 
-let p=0,v=0,paused=RM,dragging=false,target=null,holds=0,lbOpen=false;
+let p=0,v=0,paused=RM,dragging=false,target=null,holds=0,lbOpen=false,begun=false;
 let cw=220,ch=293,K=8,step=.2,R=1000,zk=.5,spacing=260;
 const AUTO=.4; // cards per second
 
@@ -228,9 +235,17 @@ function tick(now){
   if(!dragging){
     if(target!==null){p+=(target-p)*Math.min(1,dt*7);if(Math.abs(target-p)<.002){p=target;target=null}}
     else if(Math.abs(v)>.02){p+=v*dt;v*=Math.pow(RM?.001:.06,dt)}
-    else{v=0;if(!paused&&!holds&&!lbOpen&&!document.hidden)p-=AUTO*dt}
+    else{v=0;if(begun&&!paused&&!holds&&!lbOpen&&!document.hidden)p-=AUTO*dt}
   }
-  render();requestAnimationFrame(tick);
+  render();if(begun)autoDJ();requestAnimationFrame(tick);
+}
+let autoEl=null;
+function autoDJ(){
+  let best=null,bo=Infinity,near=null,no=Infinity;
+  for(const [k,el] of live){if(el.dataset.album===undefined)continue;const off=k-p;
+    if(off>=0&&off<bo){bo=off;best=el} if(Math.abs(off)<no){no=Math.abs(off);near=el}}
+  const pick=best||near;
+  if(pick&&pick!==autoEl){autoEl=pick;if(current!==pick)playExo(pick)}
 }
 
 /* drag */
@@ -299,6 +314,7 @@ $('payBtn').onclick=()=>{closeFood();toast.textContent='noted. screenshot taken.
 
 /* keyboard */
 addEventListener('keydown',e=>{
+  if(!begun){if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}return}
   if(food.classList.contains('open')){if(e.key==='Escape')closeFood();return}
   if(lbOpen){if(e.key==='Escape')closeLB();else if(e.key==='ArrowLeft')showLB(lbi-1);else if(e.key==='ArrowRight')showLB(lbi+1);return}
   if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}
@@ -306,6 +322,10 @@ addEventListener('keydown',e=>{
   else if(e.key===' '&&!(e.target.closest&&e.target.closest('button'))){setPaused(!paused);e.preventDefault()}
 });
 
+/* landing: the click unlocks audio, starts the reel and the music */
+const startEl=$('start');
+function begin(){if(begun)return;begun=true;startEl.classList.add('gone');setTimeout(()=>startEl.remove(),700);autoDJ()}
+startEl.addEventListener('click',begin);
 /* sound hint */
 const hint=$('hint');
 function unlock(){hint.classList.add('gone');removeEventListener('pointerdown',unlock,true);removeEventListener('keydown',unlock,true)}
@@ -313,7 +333,7 @@ addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,tr
 
 /* Spotify */
 let API=null,current=null;
-window.onSpotifyIframeApiReady=api=>{API=api;render()};
+window.onSpotifyIframeApiReady=api=>{API=api;render();if(current&&current._want&&!current._ctl)embed(current)};
 function embed(el){
   if(!API||el._ctl||el._pending)return;
   el._pending=true;
