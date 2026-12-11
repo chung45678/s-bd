@@ -491,24 +491,24 @@ const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');
 c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none';
 document.body.appendChild(c);const g=c.getContext('2d');
 let W=0,H=0,d=1;function sz(){d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}sz();addEventListener('resize',sz);
-const PAL=['#ff4d2e','#ff8a1c','#ffc93c','#2ec4a0','#2e86ff','#8f5de5','#f0509b'];
+const PAL=['#e3170a','#d1140b','#f0261b'];
 // one dab per colour: a flat brush made of bristle specks
 const DAB=PAL.map(col=>{const s=64,k=document.createElement('canvas');k.width=k.height=s;const x=k.getContext('2d');x.fillStyle=col;
-  for(let i=0;i<140;i++){const u=(Math.random()*2-1),v=(Math.random()*2-1)*0.28;if(u*u+v*v*12>1)continue;
-    x.globalAlpha=.18+Math.random()*.55;x.beginPath();x.ellipse(32+u*28,32+v*28,1.2+Math.random()*2.2,1+Math.random()*1.6,0,0,6.283);x.fill()}
+  for(let i=0;i<260;i++){const u=(Math.random()*2-1),v=(Math.random()*2-1)*0.8;if(u*u+v*v*1.5>1)continue;
+    x.globalAlpha=.38+Math.random()*.55;x.beginPath();x.ellipse(32+u*28,32+v*28,1.6+Math.random()*2.6,1.4+Math.random()*2,0,0,6.283);x.fill()}
   return k});
 let last=null,hue=0,run=false,lastT=0,idle=0;
 function stamp(x,y,ang,w,col){g.save();g.translate(x,y);g.rotate(ang+Math.PI/2);g.drawImage(DAB[col],-w/2,-w/2,w,w);g.restore()}
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const t=performance.now(),x=e.clientX,y=e.clientY;
   if(last&&t-last.t<150){const dx=x-last.x,dy=y-last.y,L=Math.hypot(dx,dy);if(L<1)return;
-    const sp=L/Math.max(8,t-last.t),w=Math.max(16,34-sp*9),ang=Math.atan2(dy,dx),n=Math.ceil(L/2);
+    const sp=L/Math.max(8,t-last.t),w=Math.max(30,56-sp*12),ang=Math.atan2(dy,dx),n=Math.ceil(L/2);
     hue=(hue+L*0.004)%PAL.length;const col=Math.floor(hue);
     g.globalCompositeOperation='source-over';
     for(let i=1;i<=n;i++){const k=i/n;stamp(last.x+dx*k,last.y+dy*k,ang,w*(0.92+Math.random()*0.16),col)}}
   last={x,y,t};idle=0;
   if(!run){run=true;lastT=t;requestAnimationFrame(dry)}},{passive:true});
 function dry(now){const dt=Math.min(now-lastT,50);lastT=now;
-  g.globalCompositeOperation='destination-out';g.fillStyle=`rgba(0,0,0,${Math.min(1,dt/1000*3.2)})`;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='destination-out';g.fillStyle=`rgba(0,0,0,${Math.min(1,dt/1000*2.4)})`;g.fillRect(0,0,W,H);
   g.globalCompositeOperation='source-over';idle+=dt;
   if(idle<1800)requestAnimationFrame(dry);else{run=false;g.clearRect(0,0,W,H)}}
 })();
