@@ -334,7 +334,7 @@ function unlock(){hint.classList.add('gone');removeEventListener('pointerdown',u
 addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
 
 /* Spotify */
-let API=null,DJ=null,djA=-1,djOn=false,djWant=-1,djSeek=null,djEnding=false;
+let API=null,DJ=null,djA=-1,djOn=false,djWant=-1,djSeek=null,djEnding=false,djHeard=false;
 window.onSpotifyIframeApiReady=api=>{API=api;render();
   const host=document.createElement('div');host.id='djHost';document.body.appendChild(host);const slot=document.createElement('div');host.appendChild(slot);
   api.createController(slot,{uri:'spotify:track:'+ALBUMS[0].track,width:300,height:80},ctl=>{DJ=ctl;
@@ -346,7 +346,8 @@ window.onSpotifyIframeApiReady=api=>{API=api;render();
       if(preview)djSeek=null;
       if(djSeek!==null&&!d.isPaused&&d.position<(djSeek-3)*1000&&d.duration>djSeek*1000){const t=djSeek;djSeek=null;try{ctl.seek(t)}catch(e){}}
       else if(djSeek!==null&&!d.isPaused&&d.position>=(djSeek-3)*1000)djSeek=null;
-      if(!djEnding&&d.duration>0&&d.position>=d.duration-600){djEnding=true;setTimeout(()=>{djEnding=false;dj((djA+1)%ALBUMS.length)},400)}  // song or preview ended: next album
+      if(!d.isPaused&&d.duration>0&&d.position>500&&d.position<d.duration-1500)djHeard=true;
+      if(djHeard&&!djEnding&&d.duration>0&&d.position>=d.duration-600){djHeard=false;djEnding=true;setTimeout(()=>{djEnding=false;dj((djA+1)%ALBUMS.length)},400)}  // song or preview ended: next album
     });
     if(djWant>=0){const w=djWant;djA=-1;dj(w)}
   });
@@ -368,7 +369,7 @@ function dj(a){
   const al=ALBUMS[a];
   if(a===djA){try{DJ.resume()}catch(e){}return}
   djA=a;djSeek=al.chorus;
-  try{DJ.loadUri('spotify:track:'+al.track,false,al.chorus)}catch(e){}
+  djHeard=false;try{DJ.loadUri('spotify:track:'+al.track)}catch(e){}
   setTimeout(()=>{if(djA===a&&!djOn){try{DJ.play()}catch(e){}}},1500);
 }
 function djToggle(){if(!DJ)return;try{DJ.togglePlay()}catch(e){}}
