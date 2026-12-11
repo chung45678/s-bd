@@ -228,7 +228,7 @@ function tick(now){
   if(!dragging){
     if(target!==null){p+=(target-p)*Math.min(1,dt*7);if(Math.abs(target-p)<.002){p=target;target=null}}
     else if(Math.abs(v)>.02){p+=v*dt;v*=Math.pow(RM?.001:.06,dt)}
-    else{v=0;if(!paused&&!holds&&!lbOpen&&!document.hidden)p+=AUTO*dt}
+    else{v=0;if(!paused&&!holds&&!lbOpen&&!document.hidden)p-=AUTO*dt}
   }
   render();requestAnimationFrame(tick);
 }
